@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PZEM Power Monitor - Offline</title>
+    <link rel="icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .offline-container {
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .offline-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .offline-icon img {
+            width: 50px;
+            height: 50px;
+            filter: brightness(0) invert(1);
+        }
+
+        .offline-icon::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 20px;
+            height: 20px;
+            background: #ef4444;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        p {
+            font-size: 16px;
+            line-height: 1.5;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .retry-button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            backdrop-filter: blur(10px);
+        }
+
+        .retry-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .features {
+            margin-top: 30px;
+            text-align: left;
+        }
+
+        .feature {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .feature-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .status-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 16px;
+            background: rgba(239, 68, 68, 0.9);
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-indicator.online {
+            background: rgba(34, 197, 94, 0.9);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .offline-container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            p {
+                font-size: 14px;
+            }
+
+            .status-indicator {
+                top: 10px;
+                right: 10px;
+                padding: 6px 12px;
+                font-size: 11px;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .checking {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="status-indicator" id="status">Offline</div>
+    
+    <div class="offline-container">
+        <div class="offline-icon">
+            <img src="/logo.png" alt="PZEM Power Monitor" onerror="this.style.display='none'; this.parentNode.innerHTML='⚡'">
+        </div>
+        
+        <h1>You're Offline</h1>
+        <p>Don't worry! Your PZEM Power Monitor can still work offline with cached data and full functionality.</p>
+        
+        <a href="/" class="retry-button" id="retryBtn">
+            Return to App
+        </a>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">📊</div>
+                <span>View cached power data</span>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">⚙️</div>
+                <span>Access device controls</span>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">💰</div>
+                <span>Cost analysis available</span>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">📱</div>
+                <span>Full PWA functionality</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const statusEl = document.getElementById('status')
+        const retryBtn = document.getElementById('retryBtn')
+
+        // Check for network connectivity
+        function updateStatus() {
+            const isOnline = navigator.onLine
+            statusEl.textContent = isOnline ? 'Online' : 'Offline'
+            statusEl.className = isOnline ? 'status-indicator online' : 'status-indicator'
+            
+            if (isOnline) {
+                retryBtn.textContent = 'Return to App'
+                retryBtn.classList.remove('checking')
+            }
+        }
+
+        function checkOnline() {
+            if (navigator.onLine) {
+                retryBtn.textContent = 'Connecting...'
+                retryBtn.classList.add('checking')
+                setTimeout(() => {
+                    window.location.href = '/'
+                }, 1000)
+            }
+        }
+
+        // Listen for online/offline events
+        window.addEventListener('online', updateStatus)
+        window.addEventListener('offline', updateStatus)
+        
+        // Initial status check
+        updateStatus()
+        
+        // Check periodically
+        setInterval(updateStatus, 3000)
+        
+        // Retry button click handler
+        retryBtn.addEventListener('click', (e) => {
+            e.preventDefault()
+            checkOnline()
+        })
+        
+        // Service worker registration check
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready.then(() => {
+                console.log('Service Worker is ready')
+            })
+        }
+
+        // Preload the main app
+        const link = document.createElement('link')
+        link.rel = 'prefetch'
+        link.href = '/'
+        document.head.appendChild(link)
+    </script>
+</body>
+</html>
